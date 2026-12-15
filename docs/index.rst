@@ -59,7 +59,7 @@ Alternative: from source
 
 .. code-block:: console
 
-   git clone https://github.com/belal-i/lampsible
+   git clone https://github.com/brianbelal/lampsible
    cd lampsible
    python3 -m pip install .
 
@@ -247,7 +247,7 @@ versatile LAMP stack.
 
 For a similar tool, that deploys production ready web apps via Docker
 containers, consider using
-`Dokku Scrubs <https://github.com/belal-i/dokku-scrubs>`__, another project
+`Dokku Scrubs <https://github.com/brianbelal/dokku-scrubs>`__, another project
 that I maintain.
 
 It is a convenient CLI wrapper around
