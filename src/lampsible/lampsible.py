@@ -515,6 +515,15 @@ class Lampsible:
                     'libapache2-mod-php'
                 ] + (self.php_extensions or [])
 
+                if self.action == 'lamp-stack' and self.phpmyadmin:
+                    # A bare LAMP stack only requires mysql. When phpMyAdmin
+                    # is enabled, include its additional PHP dependencies.
+                    prefix = f'php{self.php_version or ""}'
+                    for extension in ['mysql', 'json', 'mbstring', 'zip', 'gd', 'xml']:
+                        package = f'{prefix}-{extension}'
+                        if package not in value:
+                            value.append(package)
+
             elif varname in ['php_allow_url_fopen', 'php_display_errors']:
                 value = 'On' if getattr(self, varname) else 'Off'
 
