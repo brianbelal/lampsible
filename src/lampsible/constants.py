@@ -67,6 +67,17 @@ VALID_DATABASE_BIND_ADDRESSES = ['127.0.0.1', '0.0.0.0']
 # ---
 REQUIRED_PHP_EXTENSIONS = {
     'lamp-stack': ['mysql'],
+    # phpmyadmin is the only dictionary key here that does not map onto a
+    # supported action. However, logically, it's practically the same, as it
+    # also requires a list of extensions.
+    'phpmyadmin': [
+        'mysql',
+        'json',
+        'mbstring',
+        'zip',
+        'gd',
+        'xml',
+    ],
     'wordpress': [
         'mysql',
         'gd',

@@ -12,10 +12,10 @@ from lampsible.lampsible import Lampsible
 
 class TestPhpMyAdminExtensions(unittest.TestCase):
 
-    def run_lampsible(self, **kwargs):
+    def run_lampsible(self, action='lamp-stack', **kwargs):
         with TemporaryDirectory() as tmp:
             lampsible = Lampsible(
-                web_user='testuser', web_host='localhost', action='lamp-stack',
+                web_user='testuser', web_host='localhost', action=action,
                 private_data_dir=str(Path(tmp) / 'runner'),
                 ssl_certbot=False, php_extensions=[], **kwargs
             )
@@ -58,6 +58,13 @@ class TestPhpMyAdminExtensions(unittest.TestCase):
             self.run_lampsible(phpmyadmin=False),
             ['php', 'libapache2-mod-php', 'php-mysql']
         )
+
+    def test_library_wordpress_with_phpmyadmin(self):
+        packages = self.run_lampsible(action='wordpress', phpmyadmin=True)
+        self.assert_required_packages(packages)
+        # WordPress action extensions are still present (deduped).
+        self.assertEqual(packages.count('php-mysql'), 1)
+        self.assertEqual(packages.count('php-gd'), 1)
 
     def test_cli_with_phpmyadmin(self):
         self.assert_required_packages(self.run_cli('--phpmyadmin'))
