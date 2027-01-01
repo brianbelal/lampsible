@@ -69,6 +69,7 @@ class Lampsible:
             extra_packages=[], extra_env_vars={},
             apache_custom_conf_name='',
             galaxy_force=False, galaxy_force_with_deps=False,
+            apache_allow_override=False,
             ):
 
         self.private_data_dir = private_data_dir
@@ -93,9 +94,10 @@ class Lampsible:
 
         self._init_inventory()
 
-        self.apache_document_root = apache_document_root
-        self.apache_vhost_name    = apache_vhost_name
-        self.apache_server_admin  = apache_server_admin
+        self.apache_document_root  = apache_document_root
+        self.apache_vhost_name     = apache_vhost_name
+        self.apache_server_admin   = apache_server_admin
+        self.apache_allow_override = apache_allow_override
 
         self.ssl_certbot     = ssl_certbot
         self.ssl_test_cert   = ssl_test_cert
@@ -359,7 +361,8 @@ class Lampsible:
 
     def get_apache_allow_override(self):
         return (
-            self.action in ['laravel', 'drupal']
+            self.apache_allow_override
+            or self.action in ['laravel', 'drupal']
             or (
                 self.action == 'wordpress'
                 # TODO: Deprecate this.
