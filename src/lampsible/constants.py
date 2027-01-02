@@ -155,15 +155,15 @@ DEFAULT_WORDPRESS_LOCALE  = 'en_US'
 RECENT_WORDPRESS_VERSIONS = [
     'latest',
     'nightly',
+    '7.2',
     '7.1.5', '7.1.4', '7.1.3',
     '7.0.9', '7.0.8', '7.0.7',
     '6.9.12', '6.9.11', '6.9.10',
-    '6.8.13', '6.8.12', '6.8.11',
 ]
 
 # Joomla
 # ------
-DEFAULT_JOOMLA_VERSION         = '6.2.1'
+DEFAULT_JOOMLA_VERSION         = '6.2.2'
 DEFAULT_JOOMLA_ADMIN_FULL_NAME = 'Sample User'
 
 # Drupal
