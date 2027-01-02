@@ -46,7 +46,7 @@ pip install lampsible
 ### Alternative: from source
 
 ```
-git clone https://github.com/belal-i/lampsible
+git clone https://github.com/brianbelal/lampsible
 cd lampsible
 python3 -m pip install .
 ```
@@ -215,6 +215,6 @@ update your local Ansible Galaxy dependencies.
 
 Lampsible is intended to be an homage to the old school: A simple and versatile LAMP stack.
 For a similar tool, that deploys production ready web apps via Docker containers,
-consider using [Dokku Scrubs](https://github.com/belal-i/dokku-scrubs),
+consider using [Dokku Scrubs](https://github.com/brianbelal/dokku-scrubs),
 another project that I maintain. It is a convenient CLI wrapper around
 [Dokku](https://dokku.com), an excellent and lightweight open source PaaS tool.
