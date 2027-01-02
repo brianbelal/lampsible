@@ -314,6 +314,13 @@ def main():
         blank to let Lampsible pick a good default.
         """
     )
+    parser.add_argument('--apache-allow-override', action='store_true',
+        help="""
+        Pass this flag to force 'AllowOverride All' in your site's Apache
+        virtual host configuration. By default, Lampsible sets this
+        automatically only for actions that require it.
+        """
+    )
 
     # Database
     # --------
@@ -572,6 +579,7 @@ def main():
         apache_server_admin=args.apache_server_admin,
         apache_document_root=args.apache_document_root,
         apache_vhost_name=args.apache_vhost_name,
+        apache_allow_override=args.apache_allow_override,
         # TODO: Improve this. The Lampsible library should handle this,
         # otherwise users will experience annoying errors.
         ssl_certbot=(not (
