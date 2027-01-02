@@ -31,6 +31,9 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import patch
 
+from jinja2 import Environment, FileSystemLoader
+from yaml import safe_load
+
 from lampsible import __version__, cli
 from lampsible.constants import *
 from lampsible.lampsible import Lampsible
@@ -372,6 +375,74 @@ class TestLampsibleConfig(unittest.TestCase):
         self.assertFalse(vhosts[1]['allow_override'])
         for extension in REQUIRED_PHP_EXTENSIONS['phpmyadmin']:
             self.assertIn(f'php-{extension}', extravars['php_packages_extra'])
+
+    def test_phpmyadmin_custom_database_port(self):
+        r = self.run_lampsible(
+            action='lamp-stack',
+            database_name='test_database',
+            database_port=3307,
+            phpmyadmin=True,
+        )
+        self.assertTrue(r.extravars['phpmyadmin'])
+        self.assertEqual(r.extravars['database_host'], DEFAULT_DATABASE_HOST)
+        self.assertEqual(r.extravars['database_port'], 3307)
+
+    def test_cli_phpmyadmin_custom_database_port(self):
+        with TemporaryDirectory() as tmp:
+            argv = [
+                'lampsible', 'testuser@example.com', 'lamp-stack',
+                '--database-port', '3307',
+                '--phpmyadmin',
+                '--ssl-test-cert',
+                '--email-for-ssl', 'me@me.me',
+                '--private-data-dir', str(Path(tmp) / 'runner'),
+            ]
+            with patch.object(sys, 'argv', argv), patch.object(
+                Lampsible, '_install_galaxy_dependencies'
+            ), patch(
+                'lampsible.lampsible.runner_interface.run'
+            ) as runner, redirect_stdout(StringIO()):
+                runner.return_value.rc = 0
+                runner.return_value.stats = {}
+                self.assertEqual(cli.main(), 0)
+                extravars = runner.call_args.kwargs['extravars']
+        self.assertTrue(extravars['phpmyadmin'])
+        self.assertEqual(extravars['database_host'], DEFAULT_DATABASE_HOST)
+        self.assertEqual(extravars['database_port'], 3307)
+
+    def test_phpmyadmin_role_configures_database_port(self):
+        role_dir = Path(PROJECT_DIR) / 'roles' / 'phpmyadmin'
+        with open(role_dir / 'tasks' / 'main.yml', 'r') as stream:
+            tasks = safe_load(stream)
+
+        template_tasks = [t for t in tasks if 'template' in t]
+        self.assertEqual(len(template_tasks), 1)
+        template_args = template_tasks[0]['template']
+        self.assertEqual(template_args['src'], 'lampsible.php.j2')
+        self.assertEqual(template_args['dest'], '/etc/phpmyadmin/conf.d/lampsible.php')
+
+        # Ensure config snippet is written before Apache is reloaded.
+        task_indices = {
+            next(k for k in t if k != 'name'): idx
+            for idx, t in enumerate(tasks)
+        }
+        self.assertLess(task_indices['apt'], task_indices['template'])
+        self.assertLess(task_indices['template'], task_indices['service'])
+
+        env = Environment(loader=FileSystemLoader(str(role_dir / 'templates')))
+        tmpl = env.get_template('lampsible.php.j2')
+
+        rendered_custom = tmpl.render(database_host='localhost', database_port=3307)
+        self.assertIn("$cfg['Servers'][1]['host'] = 'localhost';", rendered_custom)
+        self.assertIn("$cfg['Servers'][1]['port'] = '3307';", rendered_custom)
+
+        rendered_remote = tmpl.render(database_host='10.0.1.2', database_port=6033)
+        self.assertIn("$cfg['Servers'][1]['host'] = '10.0.1.2';", rendered_remote)
+        self.assertIn("$cfg['Servers'][1]['port'] = '6033';", rendered_remote)
+
+        rendered_defaults = tmpl.render(database_host=None, database_port=None)
+        self.assertIn("$cfg['Servers'][1]['host'] = 'localhost';", rendered_defaults)
+        self.assertIn("$cfg['Servers'][1]['port'] = '3306';", rendered_defaults)
 
     def test_galaxy_force_flags(self):
         # Galaxy install uses ansible-galaxy (run_command), not ansible-runner.
