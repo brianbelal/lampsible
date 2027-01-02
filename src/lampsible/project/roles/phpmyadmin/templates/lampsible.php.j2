@@ -1,0 +1,3 @@
+<?php
+$cfg['Servers'][1]['host'] = '{{ database_host | default("localhost", true) }}';
+$cfg['Servers'][1]['port'] = '{{ database_port | default(3306, true) }}';

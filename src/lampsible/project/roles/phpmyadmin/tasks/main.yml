@@ -3,6 +3,14 @@
 - name: Install PHPMyAdmin
   apt: name=phpmyadmin state=present
 
+- name: Configure PHPMyAdmin database host and port
+  template:
+    src: lampsible.php.j2
+    dest: /etc/phpmyadmin/conf.d/lampsible.php
+    owner: root
+    group: root
+    mode: '0644'
+
 - name: Restart Apache
   service:
       name: apache2
