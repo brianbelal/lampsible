@@ -7,7 +7,7 @@
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
 project = 'Lampsible'
-copyright = '2024 - 2026, Brian Robert Belal'
+copyright = '2024 - 2027, Brian Robert Belal'
 author = 'Brian Robert Belal'
 
 # -- General configuration ---------------------------------------------------
