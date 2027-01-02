@@ -118,6 +118,20 @@ Below are some examples:
 
 Run `lampsible --help` for a full list of options.
 
+## Contributing / tests
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup.
+
+- Safe unit/config tests (mocked, no remote host):
+  ```bash
+  python -m unittest test.test_lampsible
+  ```
+  (New tests can follow the small helper/template pattern in
+  `test/test_lampsible.py`.)
+- Live integration tests (real Ansible + disposable host, insecure test
+  passwords) are opt-in via `LAMPSIBLE_REMOTE`; see
+  [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ### Python library
 
 Lampsible can be used as a Python library, so if you want to build your own tool,

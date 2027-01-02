@@ -28,22 +28,28 @@
 - Docs build (Sphinx): `make -C docs html` (uses `docs/Makefile`).
 
 ## Tests (important)
-- Tests are live integration tests (`test/test_lampsible.py`), not
-  unit/mocked tests: they run Ansible against a real target and
-  install/configure services with insecure test passwords.
-- Required env: `LAMPSIBLE_REMOTE=realuser@your-real-server.com` (or use
-  localhost/private host; test will prompt for local sudo and disable certbot
-  for local/private hosts).
-- Optional env for Laravel test only: `LAMPSIBLE_LARAVEL_NAME=...` and
-  `LAMPSIBLE_LARAVEL_PATH=/path/to/app.tar.gz`.
-- Prefer running one test at a time and rebuilding/tearing down the target
-  between cases:
+- `test/test_lampsible.py` is the safe default: mocked unit/config tests (no
+  Ansible run, no remote host, no system changes). Run all with:
   ```bash
-  python -m unittest test.test_lampsible.TestLampsible.test_wordpress
+  python -m unittest test.test_lampsible
   ```
-- Full `python -m unittest` is risky: cases conflict on the same host (and
-  README notes known Composer/working-dir edge-case failures when stacking
-  installs).
+  Add new config tests there using the existing mocked helpers
+  (`make`/`run_lampsible`/`run_lampsible_obj`; assert `playbook`/`extravars`),
+  not real Ansible.
+- `test/test_lampsible_integration.py` is opt-in live integration tests: they
+  run Ansible against a real target and install/configure services with insecure
+  test passwords. Do not run against a non-disposable host.
+- Integration env: `LAMPSIBLE_REMOTE=realuser@your-real-server.com` (or a
+  localhost/private host; local/private targets prompt for local sudo and
+  disable certbot). Optional for Laravel case only: `LAMPSIBLE_LARAVEL_NAME=...`
+  and `LAMPSIBLE_LARAVEL_PATH=/path/to/app.tar.gz`.
+- Run integration cases one at a time and rebuild/tear down the target between
+  cases:
+  ```bash
+  python -m unittest test.test_lampsible_integration.TestLampsibleIntegration.test_wordpress
+  ```
+- `python -m unittest` discovers both files; integration cases skip unless
+  `LAMPSIBLE_REMOTE` is set.
 
 ## Repo-specific gotchas
 - No CI workflow, lint, or typecheck config is present in the repo; do not

@@ -28,39 +28,58 @@ feature/gh-9-some-github-issue
 
 ## Unit tests
 
-If possible, please include unit tests for your changes. If you simply add it to
-_test/test_lampsible.py_, that should probably be fine.
+When possible, please include unit tests for your changes. The default test
+suite is `test/test_lampsible.py` and is safe to run locally: it uses mocked
+Ansible Runner/Galaxy calls and asserts the generated config (no remote host,
+no system changes).
 
-However, unit tests are a bit tricky in Lampsible. To run the tests, you need to
-provide an actual host on which Lampsible can install whatever it is you're trying to test.
-And as a word of caution, will install public facing web apps with insecure passwords!
-For this reason, unit tests are optional - if you omit this, I'll take care of it myself.
-At any rate, the easiest way to run the tests is to do something like this:
-
+```bash
+python -m unittest test.test_lampsible
 ```
+
+### Writing a unit test
+
+Add tests to `test/test_lampsible.py`. The helpers handle the mocking/boilerplate;
+assert the config Lampsible would pass to Ansible (`playbook`, `extravars`,
+`inventory`/properties as relevant).
+
+Normal action/config case:
+
+```python
+def test_my_action(self):
+    r = self.run_lampsible(action='my-action', database_name='mydb')
+    self.assertEqual(r.playbook, 'my-action.yml')
+    self.assertEqual(r.extravars['database_name'], 'mydb')
+```
+
+When you need to mutate the object before `run()`:
+
+```python
+def test_my_case(self):
+    lampsible = self.make(action='mysql', database_name='mydb')
+    lampsible.set_database_bind_address('0.0.0.0')
+    r = self.run_lampsible_obj(lampsible)
+    self.assertEqual(r.extravars['database_bind_address'], '0.0.0.0')
+```
+
+For CLI wiring, see `test_cli_phpmyadmin_extensions()` (mocks argv + password
+prompt + Ansible Runner). For `dump-ansible-facts` / Galaxy install, see the
+existing tests that patch `run_command` instead of `runner_interface.run`.
+
+## Integration tests (opt-in, real host)
+
+`test/test_lampsible_integration.py` contains live integration tests. These run
+Ansible for real, install/configure services on a real target, and use insecure
+test passwords. Only run them against a disposable host.
+
+```bash
 export LAMPSIBLE_REMOTE=realuser@your-real-server.com
-# These 2 aren't super important, if you omit them, the
-# Laravel tests will simply be skipped.
+# Optional: only needed for the Laravel integration case.
 export LAMPSIBLE_LARAVEL_NAME=my-laravel-app
 export LAMPSIBLE_LARAVEL_PATH=/path/to/my-laravel-app-2.0.tar.gz
-python -m unittest
+python -m unittest test.test_lampsible_integration.TestLampsibleIntegration.test_wordpress
 ```
 
-Lampsible will install various things onto the host specified by `LAMPSIBLE_REMOTE`, so beware!
-This server should be insensitive in that regard. Also, Lampsible will set insecure passwords
-on that server, so again, beware! You should tear down that server after running tests.
-
-Also, if you run the whole test suite, at some point, the test
-will "fail" on the "Ansible side" because of some edge case
-related to Composer packages, caused by a non empty
-`composer_working_directory`. This is not really a problem.
-Lampsible is not intended to install Drupal, WordPress, etc, alongside
-each other on the same host. So to really run these tests, you
-should run them one at a time
-( `python -m unittest test.test_lampsible.TestLampsible.test_wordpress`, etc. ),
-and rebuild the server after each test case.
-
-The nature of Ansible automations - it requires some real remote server -
-poses a unique challenge with regards to unit tests. However,
-in spite of this little drawback, these tests are still quite convenient
-when you change the code but want to make sure nothing breaks.
+Run integration cases one at a time and rebuild/tear down the target between
+cases. `python -m unittest` discovers both files, but integration cases skip
+unless `LAMPSIBLE_REMOTE` is set.
